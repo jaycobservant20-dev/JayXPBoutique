@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squishy Shop - Jay</title>
+    <style>
+        :root {
+            --primary: #ff6b81;
+            --secondary: #70a1ff;
+            --bg: #f7f1e3;
+            --card-bg: #ffffff;
+            --text: #2f3542;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        nav button {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 8px 16px;
+            margin-left: 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        nav button:hover { background: #ffeaa7; }
+
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 15px; }
+
+        .card, .auth-card, .admin-card, .profile-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .admin-section {
+            border: 1px solid #eccc68;
+            background: #fffdf0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-green { background: #2ed573; }
+        .btn-red { background: #ff4757; }
+        .btn-blue { background: var(--secondary); }
+        .btn-disabled { background: #a4b0be; cursor: not-allowed; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .squishy-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .squishy-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .squishy-info { padding: 15px; flex-grow: 1; }
+        .squishy-price { font-size: 1.2rem; color: var(--primary); font-weight: bold; }
+        .squishy-type { font-size: 0.8rem; color: #747d8c; text-transform: uppercase; }
+
+        .badge-out {
+            background: #ff4757;
+            color: white;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .order-box {
+            background: #ffeaa7;
+            border-top: 2px dashed #fdcb6e;
+            padding: 12px;
+            font-size: 0.85rem;
+        }
+
+        #site-closed-msg {
+            display: none;
+            text-align: center;
+            margin: 50px auto;
+            padding: 40px;
+            font-size: 1.8rem;
+            max-width: 600px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .snap-box {
+            background: #fffc00;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Squishy Shop 🍓</h1>
+    <nav id="nav-menu" style="display:none;">
+        <button id="btn-boutique" onclick="showView('boutique')">Boutique</button>
+        <button id="btn-profile" onclick="showView('profil')">Mon Profil</button>
+        <button id="btn-admin" onclick="showView('admin')" style="display:none; background:#ff4757; color:white;">Admin</button>
+        <button id="btn-logout" onclick="logout()">Déconnexion</button>
+    </nav>
+</header>
+
+<!-- MESSAGE SITE FERMÉ -->
+<div id="site-closed-msg" class="card">
+    🛑 Site fermé ! Désolé, reviens plus tard !
+</div>
+
+<div class="container" id="main-content">
+
+    <!-- CONNEXION / INSCRIPTION -->
+    <div id="view-login" class="auth-card">
+        <h2>Connexion</h2>
+        <input type="text" id="login-username" placeholder="Pseudo">
+        <input type="password" id="login-password" placeholder="Mot de passe">
+        <button class="btn" onclick="login()">Se connecter</button>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+
+        <h2>Créer un compte</h2>
+        <input type="text" id="reg-username" placeholder="Pseudo">
+        <input type="text" id="reg-realname" placeholder="Vrai Nom">
+        <input type="password" id="reg-password" placeholder="Mot de passe">
+        <button class="btn btn-green" onclick="register()">Créer mon compte (Demande)</button>
+    </div>
+
+    <!-- BOUTIQUE -->
+    <div id="view-boutique" style="display:none;">
+        <h2>Squishies Disponibles</h2>
+        <div id="squishy-list" class="grid" style="margin-top: 15px;"></div>
+    </div>
+
+    <!-- PROFIL -->
+    <div id="view-profil" class="profile-card" style="display:none;">
+        <h2>Mon Profil</h2>
+        <br>
+        <label>Changer mon pseudo :</label>
+        <input type="text" id="profile-new-name">
+        <button class="btn btn-blue" onclick="updateProfileName()">Mettre à jour le nom</button>
+
+        <h3 style="margin-top: 25px;">Mes Achats</h3>
+        <ul id="my-purchases" style="margin-top: 10px; padding-left: 20px;"></ul>
+    </div>
+
+    <!-- PANNEAU ADMIN ORGANISÉ -->
+    <div id="view-admin" class="admin-card" style="display:none;">
+        <h2>⚙️ Panneau d'Administration (Jay)</h2>
+        
+        <!-- SECTION 1 : CONTRÔLE DU SITE -->
+        <div class="admin-section">
+            <h3>🔴 / 🟢 État du site</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">Permet de fermer ou d'ouvrir l'accès au site pour tout le monde.</p>
+            <button class="btn btn-red" id="toggle-site-btn" onclick="toggleSite()">Fermer / Ouvrir le site</button>
+        </div>
+
+        <!-- SECTION 2 : INSCRIPTIONS AUTOMATIQUES ET MANELLES -->
+        <div class="admin-section">
+            <h3>👤 Comptes en Attente de Validation</h3>
+            <div id="admin-users-list" style="margin-top: 10px;"></div>
+
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eccc68;">
+
+            <h4>➕ Accepter / Créer manuellement un membre</h4>
+            <p style="font-size: 0.8rem; color: #666;">Entre les infos de la personne pour créer et valider son compte directement :</p>
+            <input type="text" id="manual-user-username" placeholder="Pseudo de la personne">
+            <input type="text" id="manual-user-realname" placeholder="Vrai nom (Optionnel)">
+            <input type="text" id="manual-user-password" placeholder="Mot de passe défini">
+            <button class="btn btn-blue" onclick="addManualUser()">Valider et autoriser le compte</button>
+        </div>
+
+        <!-- SECTION 3 : AJOUT DE SQUISHY -->
+        <div class="admin-section">
+            <h3>➕ Ajouter un Nouveau Squishy</h3>
+            <input type="text" id="add-title" placeholder="Nom du Squishy">
+            <input type="number" id="add-price" placeholder="Prix ($)">
+            <input type="text" id="add-type" placeholder="Type (ex: Soft, Slow-rising, Mini)">
+            
+            <label style="font-size: 0.9rem; font-weight: bold; margin-top: 10px; display: block;">Image du Squishy :</label>
+            <input type="file" id="add-file" accept="image/*">
+            <p style="font-size: 0.8rem; color: #666; margin: 2px 0;">Ou mettre un lien web :</p>
+            <input type="text" id="add-img" placeholder="Lien URL de l'image (https://...)">
+            
+            <div id="preview-container" style="margin-top: 10px; display: none;">
+                <p style="font-size: 0.8rem;">Aperçu :</p>
+                <img id="add-preview" src="" alt="Aperçu" style="max-width: 100%; height: 120px; object-fit: cover; border-radius: 6px;">
+            </div>
+
+            <button class="btn btn-green" onclick="addSquishy()">Mettre l'offre en ligne</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL ACHAT -->
+<div id="buy-modal" class="modal">
+    <div class="modal-content">
+        <h3>Finaliser l'achat</h3>
+        <input type="text" id="buy-firstname" placeholder="Prénom">
+        <input type="text" id="buy-lastname" placeholder="Nom">
+        <input type="number" id="buy-age" placeholder="Âge">
+        <button class="btn btn-green" onclick="confirmPurchase()">Confirmer l'achat</button>
+        <button class="btn btn-red" onclick="closeModal()">Annuler</button>
+    </div>
+</div>
+
+<!-- MODAL SNAPCHAT -->
+<div id="snap-modal" class="modal">
+    <div class="modal-content">
+        <h3>Achat demandé ! 🎉</h3>
+        <div class="snap-box">
+            Vien sur mon snap : <br>
+            <span style="font-size: 1.3rem;">Jaycobservant31</span>
+        </div>
+        <p style="margin-top: 10px; font-size: 0.9rem;">On va discuter pour la livraison et le paiement !</p>
+        <button class="btn" onclick="closeSnapModal()">Fermer</button>
+    </div>
+</div>
+
+<script>
+    const ADMIN_ACCOUNT = {
+        username: 'Jay',
+        realName: 'Jaycob',
+        password: 'Jaycobservant31456.',
+        status: 'approved',
+        isAdmin: true
+    };
+
+    let users = JSON.parse(localStorage.getItem('sq_users')) || [];
+    let squishies = JSON.parse(localStorage.getItem('sq_items')) || [];
+    let orders = JSON.parse(localStorage.getItem('sq_orders')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('sq_current')) || null;
+    let siteOpen = localStorage.getItem('sq_siteOpen') !== 'false';
+    let selectedSquishyId = null;
+    let uploadedImageData = "";
+
+    const adminIndex = users.findIndex(u => u.username === ADMIN_ACCOUNT.username);
+    if (adminIndex === -1) {
+        users.push(ADMIN_ACCOUNT);
+    } else {
+        users[adminIndex] = ADMIN_ACCOUNT;
+    }
+    localStorage.setItem('sq_users', JSON.stringify(users));
+
+    document.getElementById('add-file').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                uploadedImageData = evt.target.result;
+                document.getElementById('add-preview').src = uploadedImageData;
+                document.getElementById('preview-container').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function saveState() {
+        localStorage.setItem('sq_users', JSON.stringify(users));
+        localStorage.setItem('sq_items', JSON.stringify(squishies));
+        localStorage.setItem('sq_orders', JSON.stringify(orders));
+        localStorage.setItem('sq_current', JSON.stringify(currentUser));
+        localStorage.setItem('sq_siteOpen', siteOpen);
+    }
+
+    function checkSiteStatus() {
+        if (!siteOpen && (!currentUser || !currentUser.isAdmin)) {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('site-closed-msg').style.display = 'block';
+            document.getElementById('nav-menu').style.display = 'none';
+        } else {
+            document.getElementById('main-content').style.display = 'block';
+            document.getElementById('site-closed-msg').style.display = 'none';
+            updateUI();
+        }
+    }
+
+    function toggleSite() {
+        siteOpen = !siteOpen;
+        saveState();
+        checkSiteStatus();
+        alert('Le site est maintenant ' + (siteOpen ? 'OUVERT' : 'FERMÉ'));
+    }
+
+    function register() {
+        const username = document.getElementById('reg-username').value.trim();
+        const realName = document.getElementById('reg-realname').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+
+        if (!username || !realName || !password) return alert('Veuillez remplir tous les champs.');
+        if (users.some(u => u.username === username)) return alert('Ce pseudo existe déjà.');
+
+        users.push({ username, realName, password, status: 'pending', isAdmin: false });
+        saveState();
+
+        document.getElementById('reg-username').value = '';
+        document.getElementById('reg-realname').value = '';
+        document.getElementById('reg-password').value = '';
+
+        alert('Demande de création de compte envoyée à Jay !');
+    }
+
+    function login() {
+        const u = document.getElementById('login-username').value.trim();
+        const p = document.getElementById('login-password').value.trim();
+
+        if (!u || !p) return alert('Entrez vos identifiants.');
+
+        const user = users.find(x => x.username === u && x.password === p);
+        if (!user) return alert('Pseudo ou mot de passe incorrect.');
+        if (user.status !== 'approved') return alert('Votre compte n\'a pas encore été accepté par Jay.');
+
+        currentUser = { username: user.username, realName: user.realName, isAdmin: user.isAdmin || false };
+        saveState();
+        checkSiteStatus();
+        showView('boutique');
+    }
+
+    function logout() {
+        currentUser = null;
+        saveState();
+        checkSiteStatus();
+        showView('login');
+    }
+
+    function updateProfileName() {
+        const newName = document.getElementById('profile-new-name').value.trim();
+        if (!newName) return;
+
+        orders.forEach(o => {
+            if (o.username === currentUser.username) o.username = newName;
+        });
+
+        const uObj = users.find(x => x.username === currentUser.username);
+        if (uObj) uObj.username = newName;
+
+        currentUser.username = newName;
+        saveState();
+        updateUI();
+        alert('Nom mis à jour !');
+    }
+
+    function showView(view) {
+        document.getElementById('view-login').style.display = view === 'login' ? 'block' : 'none';
+        document.getElementById('view-boutique').style.display = view === 'boutique' ? 'block' : 'none';
+        document.getElementById('view-profil').style.display = view === 'profil' ? 'block' : 'none';
+        document.getElementById('view-admin').style.display = view === 'admin' ? 'block' : 'none';
+
+        if (view === 'boutique') renderSquishies();
+        if (view === 'profil') renderProfile();
+        if (view === 'admin') renderAdmin();
+    }
+
+    function updateUI() {
+        if (currentUser) {
+            document.getElementById('nav-menu').style.display = 'flex';
+            document.getElementById('btn-admin').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
+        } else {
+            document.getElementById('nav-menu').style.display = 'none';
+        }
+    }
+
+    function renderSquishies() {
+        const container = document.getElementById('squishy-list');
+        container.innerHTML = '';
+
+        if (squishies.length === 0) {
+            container.innerHTML = '<p>Aucun squishy en vente pour le moment.</p>';
+            return;
+        }
+
+        squishies.forEach(s => {
+            const order = orders.find(o => o.itemId === s.id);
+            const isSoldOut = s.status === 'out_of_stock' || s.status === 'pending';
+
+            let orderHtml = '';
+            if (order && currentUser && currentUser.isAdmin) {
+                orderHtml = `
+                    <div class="order-box">
+                        <strong>📌 Demande d'achat :</strong><br>
+                        <b>Compte:</b> ${order.username}<br>
+                        <b>Nom:</b> ${order.fullname}<br>
+                        <b>Âge:</b> ${order.age} ans<br>
+                        <div style="display:flex; gap:5px; margin-top:8px;">
+                            ${order.status === 'pending' ? `
+                                <button class="btn btn-green" style="font-size:0.75rem; padding:5px;" onclick="adminAccept(${order.id})">Accepter</button>
+                                <button class="btn btn-red" style="font-size:0.75rem; padding:5px;" onclick="adminRefuse(${order.id})">Refuser</button>
+                            ` : `
+                                <button class="btn btn-red" style="font-size:0.75rem; padding:5px;" onclick="adminConfirmDelete(${order.id})">Supprimer</button>
+                                <button class="btn btn-blue" style="font-size:0.75rem; padding:5px;" onclick="adminRefuse(${order.id})">Remettre</button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML += `
+                <div class="squishy-card">
+                    <img src="${s.image || 'https://via.placeholder.com/200'}" alt="${s.name}">
+                    <div class="squishy-info">
+                        <span class="squishy-type">${s.type}</span>
+                        <h3>${s.name}</h3>
+                        <div class="squishy-price">${s.price} $</div>
+                        ${isSoldOut ? '<div class="badge-out">RUPTURE DE STOCK</div>' : ''}
+                        <br>
+                        <button class="btn ${isSoldOut ? 'btn-disabled' : 'btn-blue'}" onclick="handleBuyClick(${s.id}, ${isSoldOut})">
+                            Acheter
+                        </button>
+                    </div>
+                    ${orderHtml}
+                </div>
+            `;
+        });
+    }
+
+    function handleBuyClick(id, isSoldOut) {
+        if (isSoldOut) {
+            alert('Désolé impossible à consulter raison : Rupture');
+            return;
+        }
+        selectedSquishyId = id;
+        document.getElementById('buy-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('buy-modal').style.display = 'none';
+    }
+
+    function confirmPurchase() {
+        const firstname = document.getElementById('buy-firstname').value.trim();
+        const lastname = document.getElementById('buy-lastname').value.trim();
+        const age = document.getElementById('buy-age').value.trim();
+
+        if (!firstname || !lastname || !age) return alert('Veuillez remplir tous les champs.');
+
+        const item = squishies.find(s => s.id === selectedSquishyId);
+        item.status = 'pending';
+
+        orders.push({
+            id: Date.now(),
+            itemId: item.id,
+            itemName: item.name,
+            username: currentUser.username,
+            fullname: `${firstname} ${lastname}`,
+            age: age,
+            status: 'pending'
+        });
+
+        saveState();
+        closeModal();
+        document.getElementById('snap-modal').style.display = 'flex';
+    }
+
+    function closeSnapModal() {
+        document.getElementById('snap-modal').style.display = 'none';
+        showView('boutique');
+    }
+
+    function renderProfile() {
+        document.getElementById('profile-new-name').value = currentUser.username;
+        const list = document.getElementById('my-purchases');
+        list.innerHTML = '';
+
+        const myOrders = orders.filter(o => o.username === currentUser.username);
+        if (myOrders.length === 0) {
+            list.innerHTML = '<li>Aucun achat effectué.</li>';
+        } else {
+            myOrders.forEach(o => {
+                let statusText = o.status === 'pending' ? '(En attente de validation)' : '(Confirmé par Jay)';
+                list.innerHTML += `<li><strong>${o.itemName}</strong> - Statut: ${statusText}</li>`;
+            });
+        }
+    }
+
+    function addSquishy() {
+        const name = document.getElementById('add-title').value.trim();
+        const price = document.getElementById('add-price').value.trim();
+        const type = document.getElementById('add-type').value.trim();
+        const imageUrl = document.getElementById('add-img').value.trim();
+
+        if (!name || !price) return alert('Nom et prix obligatoires.');
+
+        let finalImage = uploadedImageData || imageUrl || 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=300';
+
+        squishies.push({
+            id: Date.now(),
+            name,
+            price,
+            type: type || 'Classique',
+            image: finalImage,
+            status: 'available'
+        });
+
+        saveState();
+
+        document.getElementById('add-title').value = '';
+        document.getElementById('add-price').value = '';
+        document.getElementById('add-type').value = '';
+        document.getElementById('add-img').value = '';
+        document.getElementById('add-file').value = '';
+        document.getElementById('preview-container').style.display = 'none';
+        uploadedImageData = "";
+
+        alert('Squishy ajouté avec succès !');
+        renderAdmin();
+    }
+
+    function renderAdmin() {
+        const uList = document.getElementById('admin-users-list');
+        const pendingUsers = users.filter(u => u.status === 'pending');
+        
+        if (pendingUsers.length === 0) {
+            uList.innerHTML = '<p>Aucune demande de compte en attente.</p>';
+        } else {
+            uList.innerHTML = pendingUsers.map(u => `
+                <div style="background:#eee; padding:10px; border-radius:6px; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center;">
+                    <span><b>Pseudo:</b> ${u.username} | <b>Nom:</b> ${u.realName} | <b>Mdp:</b> ${u.password}</span>
+                    <button class="btn btn-green" style="width:auto; margin:0;" onclick="approveUser('${u.username}')">Accepter</button>
+                </div>
+            `).join('');
+        }
+    }
+
+    function approveUser(username) {
+        const u = users.find(x => x.username === username);
+        if (u) u.status = 'approved';
+        saveState();
+        renderAdmin();
+        alert(`Le compte de ${username} est accepté !`);
+    }
+
+    function addManualUser() {
+        const username = document.getElementById('manual-user-username').value.trim();
+        const realName = document.getElementById('manual-user-realname').value.trim();
+        const password = document.getElementById('manual-user-password').value.trim();
+
+        if (!username || !password) return alert('Le pseudo et le mot de passe sont obligatoires.');
+
+        const existingUser = users.find(u => u.username === username);
+        if (existingUser) {
+            existingUser.status = 'approved';
+            existingUser.password = password;
+            if (realName) existingUser.realName = realName;
+        } else {
+            users.push({
+                username,
+                realName: realName || username,
+                password,
+                status: 'approved',
+                isAdmin: false
+            });
+        }
+
+        saveState();
+
+        document.getElementById('manual-user-username').value = '';
+        document.getElementById('manual-user-realname').value = '';
+        document.getElementById('manual-user-password').value = '';
+
+        alert(`Le compte ${username} est créé et approuvé !`);
+        renderAdmin();
+    }
+
+    function adminAccept(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (order) {
+            order.status = 'accepted';
+            const item = squishies.find(s => s.id === order.itemId);
+            if (item) item.status = 'out_of_stock';
+        }
+        saveState();
+        renderSquishies();
+    }
+
+    function adminRefuse(orderId) {
+        const orderIdx = orders.findIndex(o => o.id === orderId);
+        if (orderIdx !== -1) {
+            const order = orders[orderIdx];
+            const item = squishies.find(s => s.id === order.itemId);
+            if (item) item.status = 'available';
+
+            orders.splice(orderIdx, 1);
+        }
+        saveState();
+        renderSquishies();
+    }
+
+    function adminConfirmDelete(orderId) {
+        const orderIdx = orders.findIndex(o => o.id === orderId);
+        if (orderIdx !== -1) {
+            const order = orders[orderIdx];
+            squishies = squishies.filter(s => s.id !== order.itemId);
+            orders.splice(orderIdx, 1);
+        }
+        saveState();
+        renderSquishies();
+    }
+
+    checkSiteStatus();
+    if (currentUser) {
+        showView('boutique');
+    } else {
+        showView('login');
+    }
+</script>
+</body>
+</html>
